@@ -41,14 +41,17 @@ print(f"{len(dates)} known, {len(missing)} to fetch this run")
 
 for vid in missing:
     try:
-        out = subprocess.run(
-            [
-                "yt-dlp", "--skip-download", "--no-warnings",
-                "--print", "%(release_timestamp)s|%(upload_date)s",
-                f"https://www.youtube.com/watch?v={vid}",
-            ],
-            capture_output=True, text=True, timeout=90,
-        ).stdout.strip().splitlines()
+        cmd = ["yt-dlp", "--skip-download", "--no-warnings", "--js-runtimes", "node"]
+        if os.path.exists("cookies.txt"):
+            cmd += ["--cookies", "cookies.txt"]
+        cmd += [
+            "--print", "%(release_timestamp)s|%(upload_date)s",
+            f"https://www.youtube.com/watch?v={vid}",
+        ]
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+        if res.returncode != 0:
+            print(f"{vid}: yt-dlp error: {res.stderr.strip()[:200]}")
+        out = res.stdout.strip().splitlines()
         ts, up = (out[-1].split("|") + ["NA"])[:2] if out else ("NA", "NA")
     except Exception as e:
         print(f"{vid}: failed ({e})")
