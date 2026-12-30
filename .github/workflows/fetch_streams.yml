@@ -23,11 +23,14 @@ jobs:
       - name: Run stream fetch script
         run: bash scripts/fetch_streams.sh
 
+      - name: Fetch stream start dates (incremental)
+        run: python3 scripts/fetch_stream_dates.py
+
       - name: Commit updated streams.json
         run: |
           git config --global user.name "github-actions"
           git config --global user.email "actions@github.com"
-          git add data/streams.json
+          git add data/streams.json data/stream_dates.json
           git commit -m "Update streams list" || echo "No changes"
           git pull --rebase origin Main-dayo
           git push origin Main-dayo
