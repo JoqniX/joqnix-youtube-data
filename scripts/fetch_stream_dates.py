@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 
 STREAMS = "data/streams.json"
 OUT = "data/stream_dates.json"
-MAX_PER_RUN = 150
+MAX_PER_RUN = 250
 
 streams = json.load(open(STREAMS, encoding="utf-8"))
 dates = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
